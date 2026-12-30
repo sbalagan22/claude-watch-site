@@ -11,10 +11,10 @@ type Request = { session: string; prompt: string; command: string; folder: strin
 
 export const GITHUB_URL = "https://github.com/sbalagan22/claude-watch";
 export const GITHUB_RELEASES_URL = `${GITHUB_URL}/releases/latest`;
-// Must match the .dmg attached to the "latest" GitHub release exactly, or the
-// download 404s. The page describes 2.0, so change this with that release.
-const RELEASED = "1.0";
-export const GITHUB_LATEST_DMG_URL = `${GITHUB_URL}/releases/latest/download/ClaudeWatch-${RELEASED}.dmg`;
+// The release and its .dmg have to be on GitHub before this goes live, or the
+// download 404s.
+const RELEASED = "2.0";
+export const GITHUB_LATEST_DMG_URL = `${GITHUB_URL}/releases/download/v${RELEASED}/ClaudeWatch-${RELEASED}.dmg`;
 
 export const siteContent = {
   meta: {
@@ -149,7 +149,7 @@ export const siteContent = {
     cta: "Download for macOS",
     githubCta: "View source on GitHub",
     setupNote:
-      "Setup happens in the app: it installs its Claude Code hooks for you on first launch, merging into your existing settings.",
+      "Apple hasn’t checked this app, so macOS stops it the first time. Open System Settings, Privacy & Security, scroll down and click Open Anyway. After that, setup happens in the app: it installs its Claude Code hooks for you on first launch, merging into your existing settings.",
     starPrompt: "If Claude Watch is useful, a star on GitHub helps other people find it.",
     mobile: {
       title: "This is a Mac app.",
