@@ -1,75 +1,115 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { CutReveal } from "@/components/motion/CutReveal";
-import { BlurFade } from "@/components/motion/blur-fade";
-import { DotPattern } from "@/components/motion/dot-pattern";
-import { NoiseTexture } from "@/components/motion/noise-texture";
-import { MenuBarMock } from "@/components/brand/MenuBarMock";
+import { Panel, type Row } from "@/components/app/Panel";
+import { clock, useLive, useReport, useSeconds } from "@/components/app/live";
+import type { GemState } from "@/components/app/Gem";
 import { BuyButton } from "./BuyButton";
 import { siteContent } from "@/content";
 
+/**
+ * One turn of one session, over and over: Claude works, asks, works, is done.
+ * The headline's answer, the menu bar and the panel all read from it. Pressing
+ * Allow or Deny moves it on; left alone, it allows by itself.
+ */
+type Beat = "working" | "asking" | "resumed" | "done";
+const LASTS: Record<Beat, number> = { working: 3600, asking: 7000, resumed: 3600, done: 5200 };
+const NEXT: Record<Beat, Beat> = { working: "asking", asking: "resumed", resumed: "done", done: "working" };
+const SHOWN: Record<Beat, { gem: GemState; bar: string; answer: string }> = {
+  working: { gem: "working", bar: "2 Working", answer: "Not yet." },
+  asking: { gem: "needsYou", bar: "1 Needs you", answer: "It needs you." },
+  resumed: { gem: "working", bar: "2 Working", answer: "Not yet." },
+  done: { gem: "done", bar: "Done", answer: "Yes." },
+};
+
 export function Hero() {
   const { hero } = siteContent;
+  const { play } = useLive();
+  const ref = useRef<HTMLElement>(null);
+  const visible = useInView(ref, { amount: 0.15 });
+  const reduced = useReducedMotion();
+  const [beat, setBeat] = useState<Beat>("working");
+  const [pressing, setPressing] = useState(false);
+  const seconds = useSeconds(visible);
+  const shown = SHOWN[beat];
+  useReport(ref, shown.gem, shown.bar);
+
+  useEffect(() => {
+    if (!visible) return;
+    const timers = [setTimeout(() => setBeat(NEXT[beat]), LASTS[beat])];
+    if (beat === "asking") timers.push(setTimeout(() => setPressing(true), LASTS.asking - 260));
+    return () => {
+      timers.forEach(clearTimeout);
+      setPressing(false);
+    };
+  }, [beat, visible]);
+
+  const rows = useMemo<Row[]>(() => {
+    const answer = (sound: "approve" | "deny") => () => {
+      play(sound);
+      setBeat("resumed");
+    };
+    return [
+      {
+        id: "migration", name: "Add the migration", project: "webapp", branch: "feat/billing-v2", model: "Opus 5.6", mode: "Manual",
+        cost: "$1.84", tokens: "519k", context: 62,
+        group: beat === "asking" ? "Needs you" : beat === "done" ? "Done" : "Working",
+        gem: shown.gem,
+        time: beat === "done" ? "now" : clock(100 + seconds),
+        note: beat === "done" ? "took 3:02" : undefined,
+        body: beat === "asking" && (
+          <>
+            <code className="cmd">$ pnpm prisma migrate dev</code>
+            <span className="row-buttons">
+              <button type="button" className={`kit kit-primary ${pressing ? "kit-down" : ""}`} onClick={answer("approve")}>Allow</button>
+              <button type="button" className="kit" onClick={answer("deny")}>Deny</button>
+              <a className="kit" href="#answer">Review</a>
+            </span>
+          </>
+        ),
+      },
+      { id: "parser", name: "Refactor the parser", project: "api", branch: "refactor/parser", model: "Sonnet 5.6", mode: "Accept edits", cost: "$0.96", tokens: "304k", context: 48, group: "Working", gem: "working", time: clock(325 + seconds) },
+      { id: "readme", name: "Write the README", project: "scratch", branch: "main", model: "Haiku 5.5", cost: "$0.11", tokens: "88k", context: 12, group: "Done", gem: "done", time: "3m ago", note: "took 1:14" },
+    ];
+  }, [beat, pressing, seconds, shown.gem, play]);
 
   return (
-    <section className="relative overflow-hidden" aria-labelledby="hero-title">
-      {/* The only patterned background on the page; static. */}
-      <DotPattern
-        width={28}
-        height={28}
-        cr={0.9}
-        className="[mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_75%)] fill-[var(--text)]/[0.08]"
-      />
-      <NoiseTexture opacity={0.03} />
-
-      <div className="shell relative flex flex-col items-center pt-14 pb-20 text-center sm:pt-20 sm:pb-28">
-        <BlurFade delay={0} yOffset={0} blur="6px">
-          <div className="hero-mark">
-            <img
-              src="/brand/mark-640.webp"
-              srcSet="/brand/mark-320.webp 320w, /brand/mark-640.webp 640w, /brand/mark-1024.webp 1024w"
-              sizes="(min-width: 1024px) 280px, 26vw"
-              alt="Claude Watch logo"
-              width={503}
-              height={496}
-              fetchPriority="high"
-              decoding="async"
-            />
-          </div>
-        </BlurFade>
-
-        <h1 id="hero-title" className="mt-10 max-w-[14ch] sm:mt-12">
-          <CutReveal lines={hero.headline} delay={0.08} />
-        </h1>
-
-        <BlurFade delay={0.16}>
-          <p className="lede mt-6 max-w-[40ch]">{hero.subline}</p>
-        </BlurFade>
-
-        <BlurFade delay={0.24}>
-          <div className="mt-9 flex flex-col items-center gap-3">
-            <BuyButton label={hero.cta} className="px-7" />
-            {/* Requirements never animate beyond the fade-in with their group. */}
+    <section ref={ref} className="relative overflow-hidden" aria-labelledby="hero-title">
+      <div className="shell hero">
+        <div className="hero-words">
+          <h1 id="hero-title">
+            <CutReveal lines={hero.headline} delay={0.08} />
+          </h1>
+          <p className="hero-answer" data-state={shown.gem} aria-hidden="true">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.span
+                key={shown.answer}
+                initial={reduced ? { opacity: 0 } : { y: "100%" }}
+                animate={reduced ? { opacity: 1 } : { y: "0%" }}
+                exit={reduced ? { opacity: 0 } : { y: "-100%" }}
+                transition={{ duration: 0.42, ease: [0.16, 0.77, 0.3, 1] }}
+              >
+                {shown.answer}
+              </motion.span>
+            </AnimatePresence>
+          </p>
+          <p className="lede hero-lede">{hero.subline}</p>
+          <div className="hero-cta">
+            <BuyButton label={hero.cta} />
             <p className="text-[14px] text-[var(--text-3)]">{hero.requirements}</p>
           </div>
-        </BlurFade>
-
-        {/* The product working: a true-size menu bar with the item running the
-            precession animation live, and the real panel beneath it. */}
-        <BlurFade delay={0.32} className="mt-16 w-full max-w-[720px] sm:mt-20">
-          <div className="flex flex-col items-end gap-3">
-            <MenuBarMock state="working" className="w-full" />
-            <picture className="w-full max-w-[320px] sm:mr-[12%]">
-              <source srcSet="/shots/panel-dark.webp" media="(prefers-color-scheme: dark)" />
-              <img
-                src="/shots/panel-light.webp"
-                alt="The Claude Watch panel listing three Claude Code sessions: one working, one waiting for you, one finished."
-                width={640}
-                height={640}
-                className="shot"
-                decoding="async"
-              />
-            </picture>
-          </div>
-        </BlurFade>
+        </div>
+        <motion.div
+          className="hero-panel"
+          data-state={shown.gem}
+          initial={reduced ? false : { opacity: 0, y: -24, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 0.77, 0.3, 1] }}
+        >
+          <Panel rows={rows} />
+        </motion.div>
       </div>
     </section>
   );

@@ -2,8 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
 import { Analytics as VercelAnalytics } from "@vercel/analytics/next";
 import { Analytics } from "@/components/analytics";
+import { LiveProvider } from "@/components/app/live";
 import { siteContent } from "@/content";
 import "./globals.css";
+import "./product.css";
 
 // The two faces the icon spec itself was set in. One sans for everything,
 // one mono only for real commands and paths — never for labels.
@@ -54,20 +56,15 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FAF9F5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0F0F0E" },
-  ],
+  themeColor: "#0F0F0E",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${sans.variable} ${mono.variable}`}>
-      <head>
-        <link rel="preload" as="image" href="/brand/mark-640.webp" imageSrcSet="/brand/mark-320.webp 320w, /brand/mark-640.webp 640w, /brand/mark-1024.webp 1024w" imageSizes="(min-width: 1024px) 280px, 26vw" />
-      </head>
       <body className="min-h-screen">
-        {children}
+        <LiveProvider>{children}</LiveProvider>
         <Analytics />
         <VercelAnalytics />
       </body>

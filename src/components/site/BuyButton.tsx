@@ -1,4 +1,3 @@
-import { ShimmerButton } from "@/components/motion/shimmer-button";
 import { siteContent, GITHUB_URL } from "@/content";
 
 /**
@@ -16,10 +15,10 @@ export function BuyButton({
   const { hero } = siteContent;
 
   return (
-    <span className="inline-flex flex-wrap items-center justify-center gap-3">
-      <ShimmerButton as="a" href={hero.downloadUrl} className={`btn btn-primary ${className}`}>
+    <span className="inline-flex flex-wrap items-center gap-3">
+      <a href={hero.downloadUrl} className={`btn btn-primary ${className}`}>
         {label}
-      </ShimmerButton>
+      </a>
       <a
         href={GITHUB_URL}
         target="_blank"

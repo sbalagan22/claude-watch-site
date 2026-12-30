@@ -1,5 +1,3 @@
-import { BlurFade } from "@/components/motion/blur-fade";
-import { BorderBeam } from "@/components/motion/border-beam";
 import { BuyButton } from "./BuyButton";
 import { MobileDownload } from "./MobileDownload";
 import { siteContent, GITHUB_URL } from "@/content";
@@ -10,17 +8,13 @@ export function Download() {
   return (
     <section id="download" className="section" aria-labelledby="download-title">
       <div className="shell">
-        <BlurFade>
           <div className="mx-auto max-w-[640px] text-center">
+            <img className="download-mark" src="/brand/mark-320.webp" srcSet="/brand/mark-320.webp 320w, /brand/mark-640.webp 640w" sizes="104px" alt="" width={503} height={496} loading="lazy" decoding="async" />
             <h2 id="download-title">{download.title}</h2>
             <p className="lede mt-4">{download.lede}</p>
           </div>
-        </BlurFade>
 
-        <BlurFade delay={0.08} className="mt-14 sm:mt-16">
-          {/* The one card on the page, and the only border beam. */}
-          <div className="relative mx-auto max-w-[720px] rounded-[var(--radius)] bg-[var(--bg-raised)] p-7 shadow-[var(--shadow)] sm:p-10">
-            <BorderBeam size={220} duration={9} borderWidth={1.25} />
+          <div className="mx-auto mt-10 max-w-[720px] rounded-[var(--radius)] bg-[var(--bg-raised)] p-7 shadow-[var(--shadow)] sm:p-10">
             <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:gap-10">
               <div>
                 <p className="text-[13px] font-medium text-[var(--text-3)]">Included</p>
@@ -78,7 +72,6 @@ export function Download() {
               </div>
             </div>
           </div>
-        </BlurFade>
       </div>
     </section>
   );

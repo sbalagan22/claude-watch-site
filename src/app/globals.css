@@ -3,7 +3,7 @@
 /*
  * The site wears the app's design system. Palette, weights and restraint are
  * the ones the panel and the icon system use; the two products should read as
- * one thing. Light and dark follow the system, as the app does.
+ * one thing. It is always dark, as the panel is.
  */
 
 @theme inline {
@@ -12,7 +12,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
   /* Brand constants (from the brief) */
   --ink: #141413;
@@ -23,52 +23,34 @@
   --light: #E8E6DC;
 
   /* Page */
-  --bg: var(--paper);
-  --bg-raised: #FFFFFF;
-  --text: var(--ink);
-  --text-2: #5C5B55;      /* 6.9:1 on paper */
-  --text-3: #6E6C66;      /* 5.3:1 on paper, for 13px+ only */
-  --hairline: rgba(20, 20, 19, 0.10);
-  --rule: rgba(20, 20, 19, 0.16);
+  --bg: #0F0F0E;
+  --bg-raised: #1C1C1B;
+  --text: var(--paper);
+  --text-2: #A8A69E;
+  --text-3: #8F8D86;
+  --hairline: rgba(250, 249, 245, 0.10);
+  --rule: rgba(250, 249, 245, 0.18);
 
-  /* Accent as text needs to be darker than the accent as a fill. */
-  --accent-text: #A64B33;  /* 5.1:1 on paper */
+  /* The accent for text, lighter than the fill. */
+  --accent-text: #E8926F;
   --on-accent: var(--ink); /* 5.9:1 on the accent; white would be 3.1:1 */
 
-  /* The macOS menu bar, both appearances, for the mock. */
-  --bar-light: rgba(246, 245, 241, 0.94);
-  --bar-dark: rgba(30, 30, 29, 0.94);
-  --bar: var(--bar-light);
-  --bar-fg: #141413;
+  /* The menu bar. */
+  --bar: rgba(30, 30, 29, 0.94);
+  --bar-fg: #FAF9F5;
 
   --radius: 12px;
-  --shadow: 0 1px 2px rgba(20, 20, 19, 0.06), 0 24px 60px -24px rgba(20, 20, 19, 0.28);
-  --max-width: 1068px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+  --max-width: 1180px;
   --gutter: 22px;
-  --section-y: clamp(88px, 12vw, 144px);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0F0F0E;
-    --bg-raised: #1C1C1B;
-    --text: var(--paper);
-    --text-2: #A8A69E;
-    --text-3: #8F8D86;
-    --hairline: rgba(250, 249, 245, 0.10);
-    --rule: rgba(250, 249, 245, 0.18);
-    --accent-text: #E8926F;
-    --bar: var(--bar-dark);
-    --bar-fg: #FAF9F5;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 24px 60px -24px rgba(0, 0, 0, 0.7);
-  }
+  --section-y: clamp(56px, 7vw, 88px);
 }
 
 * { box-sizing: border-box; }
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 72px;
+  scroll-padding-top: 45px;
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
   color: var(--text);
@@ -86,8 +68,11 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-h1, h2, h3, p, ul { margin: 0; }
-ul { padding: 0; list-style: none; }
+/* In a layer, so that margin utilities can win. */
+@layer base {
+  h1, h2, h3, p, ul { margin: 0; }
+  ul { padding: 0; list-style: none; }
+}
 button { font: inherit; color: inherit; cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 
@@ -190,46 +175,10 @@ h3 {
 }
 .link:hover { color: var(--text); }
 
-/* Hero mark ---------------------------------------------------------------- */
-
-.hero-mark {
-  position: relative;
-  width: clamp(168px, 26vw, 280px);
-  aspect-ratio: 503 / 496;
-  /* The ring's visual weight sits low-right; nudge so it reads centred. */
-  transform: translateX(2%);
-}
-
-.hero-mark::before {
-  content: "";
-  position: absolute;
-  inset: -30%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(217, 119, 87, 0.22), transparent 70%);
-  pointer-events: none;
-}
-
-.hero-mark img { position: relative; display: block; width: 100%; height: auto; }
-
 /* Hairline rows ------------------------------------------------------------ */
 
 .rows > * { border-top: 1px solid var(--hairline); }
 .rows > *:last-child { border-bottom: 1px solid var(--hairline); }
-
-/* Panel screenshot -------------------------------------------------------- */
-
-.shot {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-}
-
-/* Border beam (pricing card only) ----------------------------------------- */
-
-@keyframes border-beam { 100% { offset-distance: 100%; } }
-.animate-border-beam { animation: border-beam calc(var(--duration) * 1s) infinite linear; }
 
 /* Reduced motion ---------------------------------------------------------- */
 
