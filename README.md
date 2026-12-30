@@ -4,7 +4,7 @@
 
 The marketing site for [Claude Watch](https://github.com/sbalagan22/claude-watch), a free, open-source macOS menu bar app for Claude Code.
 
-**[claudewatch.app](https://claudewatch.app)** · [App repo](https://github.com/sbalagan22/claude-watch) · [Download](https://github.com/sbalagan22/claude-watch/releases/latest)
+**[claude-watch-site.vercel.app](https://claude-watch-site.vercel.app)** · [App repo](https://github.com/sbalagan22/claude-watch) · [Download](https://github.com/sbalagan22/claude-watch/releases/latest)
 
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?logo=vercel)](https://vercel.com)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)

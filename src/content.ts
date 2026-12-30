@@ -21,7 +21,7 @@ export const siteContent = {
     title: "Claude Watch",
     description:
       "See every Claude Code session in your menu bar, hear when one needs you, and answer it from your Mac or iPhone. Free and open source.",
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://claudewatch.app",
+    url: process.env.NEXT_PUBLIC_SITE_URL || "https://claude-watch-site.vercel.app",
     ogImage: "/brand/og-image.png",
   },
 
